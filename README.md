@@ -12,6 +12,6 @@
 제출은 `제출` 시트에 한 줄씩 쌓이고, 같은 학번으로 다시 제출하면 그 줄을 덮어씁니다.
 Apps Script 코드를 고친 뒤에는 **배포 관리 → 수정 → 새 버전**으로 다시 배포해야 반영됩니다 (URL은 그대로).
 
-## 도메인
+## 주소
 
-`CNAME`은 `orchestra.gvcs.site`. DNS에 `orchestra` → `haeseong-bot.github.io` CNAME 레코드가 필요합니다.
+https://mg223080612-a11y.github.io/orchestra/ (Settings → Pages에서 main / (root) 배포)
