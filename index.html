@@ -130,9 +130,9 @@ td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertic
   </section>
 </main>
 
+<script src="config.js"></script>
 <script>
-// Google Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec). 비어 있으면 자동 저장하지 않습니다.
-const SHEET_URL='';
+const API_URL=window.API_URL||'';
 const PARTS=["Vn1","Vn2","Va","Vc","Ob","Fl","Cl","Tr","Per"];
 const TYPES=["봉사활동","자율활동"];
 const HOURS=[0.5,1,1.5,2,2.5,3,3.5,4,5,6];
@@ -257,7 +257,7 @@ $('submit').onclick=async()=>{
   $('done').hidden=false;
   $('done').scrollIntoView({behavior:'smooth'});
   const msg=$('saveMsg');
-  if(!SHEET_URL&&!db){
+  if(!API_URL&&!db){
     msg.textContent='자동 저장은 되지 않았습니다. "결과 복사"로 내용을 선생님께 전달해 주세요. / Not saved automatically. Please use "Copy result" and send it to your teacher.';
     return;
   }
@@ -265,10 +265,9 @@ $('submit').onclick=async()=>{
   msg.textContent='저장 중… / Saving…';
   let saved=false;
   try{
-    if(SHEET_URL){
-      // text/plain keeps this a "simple" request so the browser skips the CORS preflight Apps Script can't answer.
-      const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
-      saved=!!(await r.json()).ok;
+    if(API_URL){
+      const r=await fetch(API_URL+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+      saved=r.ok&&!!(await r.json()).ok;
     }else{
       await db.collection('submissions').doc(uid||p.sid).set(p);
       saved=true;

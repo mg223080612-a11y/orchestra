@@ -1,0 +1,11 @@
+name = "orchestra-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://mg223080612-a11y.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "orchestra"
+database_id = "00e6b0dd-03a7-438a-9324-3a6c32e3af1f"
