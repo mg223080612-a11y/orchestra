@@ -2,3 +2,5 @@ node_modules/
 .wrangler/
 .dev.vars
 .admin-key
+roster*.tsv
+roster*.sql

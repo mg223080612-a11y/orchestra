@@ -25,7 +25,7 @@ h1{font-size:22px;margin:8px 0 4px}
 input[type=text],input[type=tel],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:16px}
 textarea{min-height:130px;resize:vertical}
 .cnt{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
-.note{background:var(--warn-bg);color:var(--warn-tx);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.note{white-space:pre-line;background:var(--warn-bg);color:var(--warn-tx);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
 .weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wk{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
 .wk.on{background:var(--sel);border-color:var(--pri)}
@@ -51,62 +51,47 @@ td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertic
   <p class="lead">모든 항목은 <b>필수</b>입니다. 위에서부터 순서대로 입력하면 다음 단계가 열립니다.<br>All fields are <b>required</b>. Complete each step in order to unlock the next one.</p>
 
   <section class="step" id="lock">
-    <div class="lbl">🔑 학번 입력 / Enter your Student ID</div>
-    <input type="tel" id="loginId" placeholder="학번 9자리 / 9-digit Student ID" inputmode="numeric" maxlength="9" autocomplete="off">
-    <div class="sm">로그인 아이디 / Login ID: <b id="mailPrev">mg학번@gvcs-mg.org</b></div>
-    <div class="sm">학번은 22로 시작하는 9자리 숫자입니다. (예: 22XXXXXXX)<br>Your Student ID is 9 digits and starts with 22.</div>
+    <div class="lbl">🔑 학교 계정으로 로그인 / Sign in with your school account</div>
+    <button class="btn" id="loginBtn" disabled>Google 학교 계정으로 로그인<br><small>Sign in with Google</small></button>
+    <div class="sm"><b>mg학번@gvcs-mg.org</b> 계정으로 로그인하세요. 학년·반·이름·학번은 명단에서 자동으로 채워집니다.<br>Use your mg(Student ID)@gvcs-mg.org account. Your grade, class, name and Student ID are filled in from the roster.</div>
     <div id="lockMsg" class="sm" style="color:#e03131"></div>
-    <button class="btn" id="startBtn" style="margin-top:12px" disabled>시작하기 / Start</button>
   </section>
 
   <div id="formWrap" hidden>
-  <section class="step" id="s1">
-    <div class="lbl"><span class="n">1</span>학년 / Grade</div>
-    <div class="row" id="gradeRow"></div>
-  </section>
-
-  <section class="step" id="s2" hidden>
-    <div class="lbl"><span class="n">2</span>반 / Class</div>
-    <div class="row" id="classRow"></div>
-  </section>
-
-  <section class="step" id="s3" hidden>
-    <div class="lbl"><span class="n">3</span>이름 / Name</div>
-    <input type="text" id="name" placeholder="예: 홍길동 / e.g. Gildong Hong" autocomplete="off" maxlength="20">
-  </section>
-
-  <section class="step" id="s4" hidden>
-    <div class="lbl"><span class="n">4</span>학번 / Student ID</div>
-    <div class="sm" id="sidNote" hidden style="margin:-4px 0 8px">첫 화면에서 입력한 학번입니다 / Student ID you entered on the first screen</div>
-    <input type="tel" id="sid" placeholder="학번 숫자 입력 / Enter student ID (numbers)" inputmode="numeric" maxlength="12" autocomplete="off">
+  <section class="step" id="me">
+    <div class="lbl">👤 내 정보 / My info</div>
+    <div class="total" style="margin:0"><span id="meLine"></span></div>
+    <div class="sm">학번 / Student ID: <b id="meSid"></b><br>로그인 / Signed in: <span id="who"></span> · <a href="#" id="logout" style="color:var(--pri)">로그아웃 / Sign out</a></div>
+    <div class="note" id="prevNote" hidden></div>
+    <input type="hidden" id="name"><input type="hidden" id="sid">
   </section>
 
   <section class="step" id="s5" hidden>
-    <div class="lbl"><span class="n">5</span>본인 파트 / Your Part</div>
+    <div class="lbl"><span class="n">1</span>본인 파트 / Your Part</div>
     <div class="row" id="partRow"></div>
   </section>
 
   <section class="step" id="s6" hidden>
-    <div class="lbl"><span class="n">6</span>활동 영역 선택 / Activity Type</div>
+    <div class="lbl"><span class="n">2</span>활동 영역 선택 / Activity Type</div>
     <div class="row" id="typeRow"></div>
     <div class="note" id="typeNote" hidden>봉사활동으로 입력하면 <b>자율활동 멘트는 입력되지 않습니다</b>(없음).<br>If you choose Volunteer, <b>no Self-directed Activity comment will be entered</b> (none).</div>
   </section>
 
   <section class="step" id="s7" hidden>
-    <div class="lbl"><span class="n">7</span>본인이 했던 역할 및 기억에 남는 활동<br>Your role &amp; memorable activities</div>
+    <div class="lbl"><span class="n">3</span>본인이 했던 역할 및 기억에 남는 활동<br>Your role &amp; memorable activities</div>
     <textarea id="memo" maxlength="300" placeholder="맡았던 역할, 기억에 남는 활동을 300자 이내로 적어 주세요. / Describe your role and memorable activities (max 300 characters)."></textarea>
     <div class="cnt"><span id="cnt">0</span> / 300자 (characters)</div>
   </section>
 
   <section class="step" id="s8" hidden>
-    <div class="lbl"><span class="n">8</span>참여 시간 (1~12주차) / Hours (Weeks 1–12)</div>
+    <div class="lbl"><span class="n">4</span>참여 시간 (1~12주차) / Hours (Weeks 1–12)</div>
     <div class="sm" style="margin:-4px 0 10px">참여한 주차를 눌러 선택하고, 시간을 고르세요. 합계는 자동 계산됩니다.<br>Tap the weeks you took part and choose the hours. The total is calculated automatically.</div>
     <div class="weeks" id="weeks"></div>
     <div class="total"><span>최종 합계 / Total</span><b><span id="total">0</span>시간 / h</b></div>
   </section>
 
   <section class="step" id="s9" hidden>
-    <div class="lbl"><span class="n">9</span>서명 / Signature</div>
+    <div class="lbl"><span class="n">5</span>서명 / Signature</div>
     <a class="btn" href="https://donue.co.kr/service/signature/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">✍️ 서명 작성하러 가기 (새 창)<br><small>Go to signature page (opens in new tab)</small></a>
     <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px;cursor:pointer"><input type="checkbox" id="sig" style="width:22px;height:22px;margin:0;flex:none"> 서명을 작성했습니다. (체크해야 제출할 수 있습니다)<br>I have completed my signature. (Required to submit)</label>
     <button class="btn" id="submit" style="margin-top:14px" disabled>최종 시간으로 확정하고 제출 / Confirm total hours &amp; Submit</button>
@@ -147,8 +132,6 @@ function chips(rowId,items,key,fmt,after){
     row.appendChild(b);
   });
 }
-chips('gradeRow',[7,8,9,10,11,12],'grade',v=>v+'학년 / Gr.'+v);
-chips('classRow',[1,2,3],'cls',v=>v+'반 / Class '+v);
 chips('partRow',PARTS,'part');
 chips('typeRow',TYPES,'type',v=>({'봉사활동':'봉사활동 / Volunteer','자율활동':'자율활동 / Self-directed'}[v]),v=>{$('typeNote').hidden=v!=='봉사활동'});
 
@@ -178,8 +161,8 @@ function refresh(){
   const ok=[true,
     st.grade!==null, st.cls!==null, nameOK(), sidOK(),
     st.part!==null, st.type!==null, memoOK(), total()>0];
-  // step n visible when all previous steps complete
-  for(let n=2;n<=9;n++){
+  // step n visible when all previous steps complete (1–4 come from the roster)
+  for(let n=5;n<=9;n++){
     let prev=true;for(let k=1;k<n;k++){prev=prev&&ok[k]}
     $('s'+n).hidden=!prev;
   }
@@ -187,10 +170,7 @@ function refresh(){
   $('submit').disabled=!(ok.slice(1).every(Boolean)&&$('sig').checked);
 }
 $('sig').addEventListener('change',refresh);
-['name','sid','memo'].forEach(id=>$(id).addEventListener('input',()=>{
-  if(id==='sid')$('sid').value=$('sid').value.replace(/\D/g,'');
-  refresh();
-}));
+$('memo').addEventListener('input',refresh);
 
 function payload(){
   const weeks=Object.keys(st.weeks).map(Number).sort((a,b)=>a-b);
@@ -213,30 +193,40 @@ function toText(p){
   return lines.join('\n');
 }
 
-let lockedSid=null;
-const ID_RE=/^22[3-6]\d{6}$/;
-function allow(sidNum){
+// 로그인은 auth.js(Firebase)가 처리합니다. 로그인되면 onSignedIn()이 명단 정보를 받아 옵니다.
+const lockMsg=t=>{$('lockMsg').textContent=t};
+async function onSignedIn(){
+  if(!API_URL){lockMsg('서버 주소가 설정되지 않았습니다. 선생님께 알려 주세요.\nServer is not configured.');return false}
+  lockMsg('명단 확인 중… / Checking roster…');
+  let r,j;
+  try{
+    r=await fetch(API_URL+'/api/me',{headers:{Authorization:'Bearer '+await window.getIdToken()}});
+    j=await r.json();
+  }catch(e){lockMsg('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.\nCould not reach the server. Please try again.');return false}
+  if(r.status===403){
+    lockMsg('명단에 없는 계정입니다'+(j.email?' ('+j.email+')':'')+'. 본인 학교 계정으로 로그인했는지 확인하고, 맞다면 선생님께 알려 주세요.\nThis account is not on the roster. Check you used your own school account, or tell your teacher.');
+    return false;
+  }
+  if(!r.ok||!j.ok){lockMsg('로그인을 확인하지 못했습니다. 다시 로그인해 주세요.\nSign-in could not be verified. Please sign in again.');return false}
+  const s=j.student;
+  st.grade=s.grade;st.cls=s.cls;$('name').value=s.name;$('sid').value=s.sid;
+  $('meLine').textContent=s.grade+'학년 '+s.cls+'반 '+s.name;
+  $('meSid').textContent=s.sid;$('who').textContent=s.email;
+  if(j.submittedAt){
+    $('prevNote').hidden=false;
+    $('prevNote').textContent='이미 제출한 기록이 있습니다 ('+new Date(j.submittedAt).toLocaleString('ko-KR')+'). 다시 제출하면 새 내용으로 바뀝니다.\nYou already submitted. Submitting again replaces it.';
+  }
+  lockMsg('');
   $('lock').hidden=true;$('formWrap').hidden=false;
-  lockedSid=sidNum;$('sid').value=sidNum;$('sid').readOnly=true;$('sidNote').hidden=false;
   refresh();
+  return true;
 }
-function idCheck(){
-  const el=$('loginId');
-  const v=el.value.replace(/\D/g,'');el.value=v;
-  const ok=ID_RE.test(v);
-  $('mailPrev').textContent='mg'+(v||'학번')+'@gvcs-mg.org';
-  $('startBtn').disabled=!ok;
-  $('lockMsg').textContent=(v.length===9&&!ok)?'학번 형식이 올바르지 않습니다. (22로 시작, 세 번째 자리 3~6)\nInvalid Student ID. (Starts with 22, third digit 3–6)':'';
-}
-$('loginId').addEventListener('input',idCheck);
-$('loginId').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('startBtn').disabled)$('startBtn').click()});
-$('startBtn').onclick=()=>{const v=$('loginId').value;if(ID_RE.test(v))allow(v)};
+$('logout').onclick=e=>{e.preventDefault();window.logout&&window.logout()};
 
 $('submit').onclick=async()=>{
   refresh();
   if($('submit').disabled){alert('모든 항목을 빠짐없이 입력해 주세요.\nPlease complete every field.');return}
   const p=payload(),text=toText(p);
-  if(lockedSid&&p.sid!==lockedSid){alert('학번이 첫 화면에서 입력한 학번과 다릅니다.\nStudent ID does not match the one you entered.');return}
   $('sumText').textContent=text;
   $('done').hidden=false;
   $('done').scrollIntoView({behavior:'smooth'});
@@ -248,12 +238,19 @@ $('submit').onclick=async()=>{
   const btn=$('submit');btn.disabled=true;
   msg.textContent='저장 중… / Saving…';
   let saved=false;
+  let expired=false;
   try{
-    const r=await fetch(API_URL+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    const token=window.getIdToken&&await window.getIdToken();
+    if(!token){expired=true;throw 0}
+    const r=await fetch(API_URL+'/api/submit',{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(p)});
+    expired=r.status===401;
     saved=r.ok&&!!(await r.json()).ok;
   }catch(e){}
   msg.textContent=saved
     ?'제출 내용이 저장되었습니다. / Your submission has been saved.'
+    :expired
+    ?'로그인이 확인되지 않아 저장하지 못했습니다. 로그아웃 후 다시 로그인해서 제출해 주세요. / Your sign-in could not be verified. Please sign out, sign in again and resubmit.'
     :'저장에 실패했습니다. 위 "결과 복사"로 내용을 선생님께 전달해 주세요. / Saving failed. Please use "Copy result" and send it to your teacher.';
   refresh();
 };
@@ -265,5 +262,6 @@ $('copy').onclick=async()=>{
 $('redo').onclick=()=>location.reload();
 refresh();
 </script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
