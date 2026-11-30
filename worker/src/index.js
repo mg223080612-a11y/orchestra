@@ -1,6 +1,7 @@
 // 오케스트라 활동 확인 폼 API (Cloudflare Worker + D1)
 //   POST /api/submit       학생 제출. 같은 학번이면 덮어씁니다.
 //   GET  /api/submissions  관리자 목록. Authorization: Bearer <ADMIN_KEY>
+//   DELETE /api/submissions/<학번>  관리자 삭제. 같은 인증 필요
 
 const SID_RE = /^22[3-6]\d{6}$/;
 const PARTS = ['Vn1', 'Vn2', 'Va', 'Vc', 'Ob', 'Fl', 'Cl', 'Tr', 'Per'];
@@ -37,6 +38,14 @@ export default {
           memo: r.memo, weeks: JSON.parse(r.weeks), totalHours: r.total_hours, submittedAt: r.submitted_at,
         }));
         return json({ ok: true, rows }, cors);
+      }
+
+      const del = pathname.match(/^\/api\/submissions\/(\d+)$/);
+      if (del && req.method === 'DELETE') {
+        if (!(await authorized(req, env))) return json({ ok: false, error: 'unauthorized' }, cors, 401);
+        const { meta } = await env.DB.prepare('DELETE FROM submissions WHERE sid = ?1').bind(del[1]).run();
+        if (!meta.changes) return json({ ok: false, error: 'not found' }, cors, 404);
+        return json({ ok: true }, cors);
       }
     } catch (e) {
       if (e instanceof BadInput) return json({ ok: false, error: e.message }, cors, 400);
@@ -90,7 +99,7 @@ function corsHeaders(req, env) {
   const origin = req.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : allowed[0] || '',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
