@@ -51,7 +51,9 @@ btn.addEventListener("click", async () => {
       err.textContent =
         e.code === "auth/unauthorized-domain"
           ? "이 사이트 주소가 Firebase 로그인에 등록되지 않았습니다. 선생님께 알려 주세요.\nThis site is not authorized for sign-in yet."
-          : "로그인에 실패했습니다. 다시 시도해 주세요.\nSign-in failed. Please try again.";
+          : e.code === "auth/popup-blocked"
+          ? "로그인 창이 차단되었습니다. 팝업을 허용하거나, 카카오톡 등 앱 안 브라우저라면 Chrome·Safari에서 열어 주세요.\nThe sign-in popup was blocked. Allow popups, or open this page in Chrome or Safari."
+          :"로그인에 실패했습니다. 다시 시도해 주세요.\nSign-in failed. Please try again.";
     }
     btn.disabled = false;
   }
