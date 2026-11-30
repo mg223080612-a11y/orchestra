@@ -2,8 +2,7 @@
 
 오케스트라 봉사·자율활동 확인 폼.
 
-- 학생용: https://mg223080612-a11y.github.io/orchestra/
-- 관리자용: https://mg223080612-a11y.github.io/orchestra/admin.html (관리자 키 필요, 전체 제출 보기·검색·CSV 저장)
+https://mg223080612-a11y.github.io/orchestra/
 
 ## 구조
 

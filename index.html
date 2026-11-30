@@ -121,13 +121,6 @@ td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertic
   </section>
 
   </div>
-
-  <section class="step" id="admin" hidden>
-    <div class="lbl">📋 제출 목록 (관리자 전용) / Submissions (admin only)</div>
-    <div class="scroll"><table><thead><tr><th>학년/반</th><th>이름</th><th>학번</th><th>파트</th><th>영역</th><th>시간</th></tr></thead><tbody id="list"></tbody></table></div>
-    <button class="btn ghost" id="csv">목록 CSV 저장 (7학년부터 정렬)</button>
-    <button class="btn ghost" id="tsv">엑셀/시트에 붙여넣기용 복사</button>
-  </section>
 </main>
 
 <script src="config.js"></script>
@@ -220,7 +213,6 @@ function toText(p){
   return lines.join('\n');
 }
 
-let db=null,uid=null,isAdmin=false;
 let lockedSid=null;
 const ID_RE=/^22[3-6]\d{6}$/;
 function allow(sidNum){
@@ -239,14 +231,6 @@ function idCheck(){
 $('loginId').addEventListener('input',idCheck);
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('startBtn').disabled)$('startBtn').click()});
 $('startBtn').onclick=()=>{const v=$('loginId').value;if(ID_RE.test(v))allow(v)};
-(async()=>{
-  try{
-    db=(window.claude&&await claude.use('db'))||null;
-    const u=window.claude&&await claude.use('user');
-    if(u){isAdmin=await u.canEdit?.()||false;try{uid=await u.id?.()}catch(e){}}
-  }catch(e){}
-  if(db&&isAdmin)loadList();
-})();
 
 $('submit').onclick=async()=>{
   refresh();
@@ -257,7 +241,7 @@ $('submit').onclick=async()=>{
   $('done').hidden=false;
   $('done').scrollIntoView({behavior:'smooth'});
   const msg=$('saveMsg');
-  if(!API_URL&&!db){
+  if(!API_URL){
     msg.textContent='자동 저장은 되지 않았습니다. "결과 복사"로 내용을 선생님께 전달해 주세요. / Not saved automatically. Please use "Copy result" and send it to your teacher.';
     return;
   }
@@ -265,13 +249,8 @@ $('submit').onclick=async()=>{
   msg.textContent='저장 중… / Saving…';
   let saved=false;
   try{
-    if(API_URL){
-      const r=await fetch(API_URL+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
-      saved=r.ok&&!!(await r.json()).ok;
-    }else{
-      await db.collection('submissions').doc(uid||p.sid).set(p);
-      saved=true;
-    }
+    const r=await fetch(API_URL+'/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    saved=r.ok&&!!(await r.json()).ok;
   }catch(e){}
   msg.textContent=saved
     ?'제출 내용이 저장되었습니다. / Your submission has been saved.'
@@ -284,39 +263,6 @@ $('copy').onclick=async()=>{
   setTimeout(()=>$('copy').textContent='결과 복사 / Copy result',2000);
 };
 $('redo').onclick=()=>location.reload();
-$('tsv').onclick=async()=>{
-  const t=v=>String(v??'').replace(/[\t\r\n]+/g,' ');
-  const head=['순서','학년','반','이름','학번','본인파트','활동영역(봉사활동/자율활동)','활동 내용(300자 이내)','학생 서명','담당자 서명','참여시간(합계)'];
-  const body=rows.map((r,i)=>[i+1,r.grade,r.cls,r.name,r.sid,r.part,r.type,r.memo,'','',r.totalHours].map(t).join('\t'));
-  try{await navigator.clipboard.writeText([head.join('\t'),...body].join('\n'));$('tsv').textContent='복사됨 ✓'}catch(e){$('tsv').textContent='복사 실패'}
-  setTimeout(()=>$('tsv').textContent='엑셀/시트에 붙여넣기용 복사',2000);
-};
-
-let rows=[];
-function loadList(){
-  $('admin').hidden=false;
-  db.collection('submissions').onSnapshot(snap=>{
-    rows=snap.docs.map(d=>d.data()).filter(Boolean)
-      .sort((a,b)=>(a.grade-b.grade)||(a.cls-b.cls)||String(a.name).localeCompare(String(b.name)));
-    const tb=$('list');tb.textContent='';
-    rows.forEach(r=>{
-      const tr=document.createElement('tr');
-      [r.grade+'-'+r.cls,r.name,r.sid,r.part,r.type,fmtH(r.totalHours||0)].forEach(v=>{
-        const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-      tb.appendChild(tr);
-    });
-  },()=>{});
-}
-$('csv').onclick=async()=>{
-  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const head=['순서','학년','반','이름','학번','본인파트','활동영역(봉사활동/자율활동)','활동 내용(300자 이내)','학생 서명','담당자 서명','참여시간(합계)'];
-  const body=rows.map((r,i)=>[i+1,r.grade,r.cls,r.name,r.sid,r.part,r.type,r.memo,'','',r.totalHours].map(esc).join(','));
-  const csv='\ufeff'+[head.join(','),...body].join('\n');
-  try{
-    const dl=await claude.use('downloads');
-    if(dl)await dl.save({filename:'orchestra-submissions.csv',data:csv});
-  }catch(e){}
-};
 refresh();
 </script>
 </body>
