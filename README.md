@@ -2,7 +2,7 @@
 
 오케스트라 봉사·자율활동 확인 폼.
 
-https://mg223080612-a11y.github.io/orchestra/
+https://orchestra.gvcs.kr/ (GitHub Pages: https://mg223080612-a11y.github.io/orchestra/)
 
 학생은 학교 Google 계정(mg학번@gvcs-mg.org)으로 로그인하고, 학년·반·이름·학번은 명단에서 자동으로 채워집니다.
 
@@ -21,7 +21,7 @@ https://mg223080612-a11y.github.io/orchestra/
 
 Firebase 콘솔 → `orchestra-559fe` → Authentication
 - 로그인 방법: **Google** 사용 설정
-- 설정 → 승인된 도메인: `mg223080612-a11y.github.io` 추가
+- 설정 → 승인된 도메인: `orchestra.gvcs.kr`, `mg223080612-a11y.github.io` 추가
 
 ## 명단 바꾸기
 

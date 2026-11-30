@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://mg223080612-a11y.github.io"
+ALLOWED_ORIGINS = "https://orchestra.gvcs.kr,https://mg223080612-a11y.github.io"
 FIREBASE_PROJECT_ID = "orchestra-559fe"
 
 [[d1_databases]]
