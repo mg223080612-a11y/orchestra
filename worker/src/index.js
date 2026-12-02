@@ -5,7 +5,7 @@
 //   GET  /api/submissions  관리자 목록. Authorization: Bearer <ADMIN_KEY>
 //   DELETE /api/submissions/<학번>  관리자 삭제. 같은 인증 필요
 
-const PARTS = ['Vn1', 'Vn2', 'Va', 'Vc', 'Ob', 'Fl', 'Cl', 'Tr', 'Per'];
+const PARTS = ['Vn1', 'Vn2', 'Va', 'Vc', 'Ob', 'Fl', 'Cl', 'Tr', 'Per', 'Pf'];
 const TYPES = ['봉사활동', '자율활동'];
 const HOURS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6];
 
